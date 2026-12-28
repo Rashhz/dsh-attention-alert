@@ -1,45 +1,45 @@
-# DSH Attention Alert
+# DSH Attention Alert（任务提醒插件）
 
-A local plugin for DeepSeek Harness Web that gets your attention when an agent turn finishes or the agent is waiting for you.
+一款面向 DeepSeek Harness Web 的本地插件：当智能体的一轮任务结束，或智能体正在等待你处理时提醒你。
 
-It is a DSH bundle (`@qqq/dsh-attention-alert`) that adds page-side reminders in every open Harness Web page and can optionally send macOS notifications from the Host that runs `dsh web`.
+它是一个 DSH 组合包（bundle，包名 `@qqq/dsh-attention-alert`），会在每个已打开的 Harness Web 页面中添加页面内提醒，也可以选择由运行 `dsh web` 的宿主发送 macOS 系统通知。
 
-## Features
+## 功能特性
 
-- **In-page reminder banner** when a turn finishes or an approval, question, or plan review is pending. Clicking the close button dismisses it.
-- **Short two-tone chime** through Web Audio to make background tabs audible.
-- **Tab title marker** (`● 需要回答 — …`, `● 需要审批 — …`, or `● 任务结束 — …`) while the document is hidden.
-- **System notifications** through the browser Notification API when the page is a secure context (HTTPS) and notification permission has been granted. Otherwise the page banner, chime, and title marker are used.
-- **Optional macOS notifications from the Host** so a reminder can still appear when the tab is closed or in the background.
+- **页面内提醒横幅**：当一轮任务结束，或审批、提问、方案审阅正在等待处理时显示。点击关闭按钮即可关闭。
+- **简短的提示音**：通过 Web Audio 播放两个音调，让后台标签页也能被听见。
+- **标签页标题标记**（`● 需要回答 — …`、`● 需要审批 — …` 或 `● 任务结束 — …`）：当页面处于隐藏状态时显示。
+- **系统通知**：当页面处于安全上下文（如 HTTPS）且已授予通知权限时，通过浏览器的 Notification API 弹出系统通知；否则改用页面横幅、提示音和标签页标题标记。
+- **可选的宿主侧 macOS 通知**：即使标签页已关闭或处于后台，仍可发送提醒。
 
-## How it detects events
+## 事件检测方式
 
-For every Session known to the page, not only the one currently visible:
+针对页面已知的每个会话（Session），而不仅是当前可见的那一个：
 
-- A turn is finished when that Session's `api-session/status` state goes from running to idle. Sessions already running when the page loads are picked up from the Session list baseline, so a reload during a turn does not lose the reminder.
-- An approval or question is pending when `uiSession.pendingInteractions` contains a new interaction of kind `approval`, `question`, or `plan-review`. The reminder fires once per transition into the waiting state. `plan-review` is shown as a question.
-- Pending requests are read through the public `pendingInteractions` view on the `uiSession` service, which works both before and after DSH 0.2.2 separated `sessionStatus` into its own sub-service.
+- 当某个会话的 `api-session/status` 状态从运行中变为空闲时，认为这一轮任务已经结束。页面加载时已在运行的会话会从会话列表的基线中识别出来，因此任务进行中刷新页面也不会漏掉结束提醒。
+- 当 `uiSession.pendingInteractions` 中出现新的 `approval`、`question` 或 `plan-review` 类型交互时，认为有审批或提问正在等待处理。每次进入等待状态只触发一次提醒；`plan-review` 会按提问显示。
+- 待处理请求通过 `uiSession` 服务公开的 `pendingInteractions` 读取，因此在 DSH 0.2.2 将 `sessionStatus` 拆分为独立子服务之前和之后都能工作。
 
-## Compatibility and status
+## 兼容性与状态
 
-- Version in this repository: **0.9.1**.
-- Compatibility checked against DSH **0.3.0-rc.5** Web and the installed **0.4.0-rc.1** runtime interfaces.
-- One known compatibility fix is included since 0.9.1: the client no longer accesses the separately injected `sessionStatus` sub-service directly. This fixes page-side reminders on newer DSH versions where that access failed during plugin startup.
-- The plugin is a local bundle. It is not published to npm.
+- 本仓库当前版本：**0.9.1**。
+- 兼容性已按 DSH **0.3.0-rc.5** Web 以及已安装的 **0.4.0-rc.1** 运行时接口检查。
+- 自 0.9.1 起包含一项已知兼容性修复：客户端不再直接访问需要单独注入的 `sessionStatus` 子服务，修复了较新 DSH 版本下插件启动时访问失败、导致页面内提醒不可用的问题。
+- 本插件是本地组合包，未发布到 npm。
 
-## Installation
+## 安装
 
-Requirements: a DeepSeek Harness Web profile. The optional Host-side notifications run inside the Node.js runtime that DSH already provides.
+环境要求：DeepSeek Harness Web profile。可选的宿主侧通知使用 DSH 自带的 Node.js 运行时。
 
-1. Clone this repository into a directory you keep, for example:
+1. 把本仓库克隆到一个你长期保留的目录，例如：
 
    ```sh
    git clone https://github.com/Rashhz/dsh-attention-alert.git
    ```
 
-2. Register the cloned directory in your DSH Web profile as a local bundle named `@qqq/dsh-attention-alert`.
+2. 在 DSH Web profile 中把克隆下来的目录注册为本地组合包，名称为 `@qqq/dsh-attention-alert`。
 
-   A manual profile setup needs two entries in the profile's `package.json`:
+   手动配置 profile 时，需要在 profile 的 `package.json` 中添加两处条目：
 
    ```jsonc
    {
@@ -49,7 +49,7 @@ Requirements: a DeepSeek Harness Web profile. The optional Host-side notificatio
      "dsh": {
        "profile": {
          "bundles": [
-           // …your existing bundles…
+           // …你已有的组合包…
            "@qqq/dsh-attention-alert"
          ]
        }
@@ -57,15 +57,15 @@ Requirements: a DeepSeek Harness Web profile. The optional Host-side notificatio
    }
    ```
 
-   The profile used in the original setup is the `web` profile. Use the local-bundle installation path you normally use for a local DSH plugin.
+   最初使用的 profile 是 `web`。请按你平时为 DSH 安装本地插件的方式来安装这个本地组合包。
 
-3. Open the Harness page in a browser. In a secure context (for example HTTPS, or localhost / loopback), allow browser notifications when prompted. On plain HTTP to a non-local address the browser blocks the Notification API, so the plugin uses its in-page reminders instead.
+3. 在浏览器中打开 Harness 页面。在安全上下文（例如 HTTPS，或 localhost / 回环地址）中，按提示允许浏览器通知。通过明文 HTTP 访问非本地地址时，浏览器会拦截 Notification API，此时的提醒只有页面横幅、提示音和标签页标题。
 
-## Configuration (Host-side macOS notifications only)
+## 配置（仅宿主侧 macOS 通知）
 
-The page-side banner, chime, tab marker, and browser system notifications need no configuration. The Host-side notifications are **off by default** to avoid double alerts on the machine running `dsh web`.
+页面横幅、提示音、标签页标题标记和浏览器系统通知无需配置。宿主侧通知**默认关闭**，以免在运行 `dsh web` 的机器上收到重复提醒。
 
-To enable them, add a `config` block to the `attention-alert` row in your profile patch (`~/.dsh/profiles/web/cordis.patch.yml` in the original setup):
+如需开启，请在 profile 补丁（最初配置中为 `~/.dsh/profiles/web/cordis.patch.yml`）的 `attention-alert` 行中添加 `config` 块：
 
 ```yaml
 - id: attention-alert
@@ -73,41 +73,41 @@ To enable them, add a `config` block to the `attention-alert` row in your profil
     hostNotifications: true
 ```
 
-| Field | Default | Meaning |
+| 字段 | 默认值 | 说明 |
 |---|---|---|
-| `hostNotifications` | `false` | Also post a macOS notification from the Host process. |
-| `onTurnEnd` | `true` | Notify when a turn ends. |
-| `onQuestion` | `true` | Notify when the agent asks a question. |
-| `onApproval` | `true` | Notify when an approval is requested and still pending. |
-| `includeSubagent` | `false` | Notify for subagent Sessions too. |
-| `turnCooldownMs` | `1500` | Minimum gap between turn reminders for one Session. |
-| `approvalDelayMs` | `1200` | Wait before an approval reminder; a quick decision cancels it. |
-| `sound` | `"Glass"` | macOS notification sound name; an empty string makes it silent. |
-| `fallbackSound` | `true` | Play a local sound if the notification cannot be posted. |
-| `appName` | `"DSH"` | Notification title. |
-| `language` | `"zh"` | Host-side wording, `zh` or `en`. |
+| `hostNotifications` | `false` | 同时从宿主进程发送 macOS 通知。 |
+| `onTurnEnd` | `true` | 一轮任务结束时通知。 |
+| `onQuestion` | `true` | 智能体向你提问时通知。 |
+| `onApproval` | `true` | 请求审批且仍在等待处理时通知。 |
+| `includeSubagent` | `false` | 子智能体会话也通知。 |
+| `turnCooldownMs` | `1500` | 同一会话两次任务结束提醒之间的最小间隔（毫秒）。 |
+| `approvalDelayMs` | `1200` | 发送审批提醒前的等待时间；在此期间作出决定会取消提醒。 |
+| `sound` | `"Glass"` | macOS 通知提示音名称；空字符串表示静音。 |
+| `fallbackSound` | `true` | 通知无法发送时播放本地提示音。 |
+| `appName` | `"DSH"` | 通知标题。 |
+| `language` | `"zh"` | 宿主侧通知文案语言，`zh` 或 `en`。 |
 
-Host notifications use `/usr/bin/osascript` with arguments only (no shell), so Session titles and question text are not executed as code. macOS attributes them to **Script Editor**; allow notifications for Script Editor in **System Settings → Notifications** if needed.
+宿主侧通知仅以参数方式调用 `/usr/bin/osascript`（不经过 shell），因此会话标题和提问文本不会被当作代码执行。macOS 会把这些通知归属到**脚本编辑器（Script Editor）**；如有需要，请在**系统设置 → 通知**中允许脚本编辑器发送通知。
 
-## Limitations
+## 已知限制
 
-- A browser with no open Harness page cannot be reminded. The page-side channel has no push. The Host-side macOS path is the only reminder that survives losing the tab, and only on the Mac running the Host.
-- Browser autoplay policy may suppress the chime until the page has been interacted with; the banner still appears.
-- In-page notification needs HTTPS for browser system notifications. Without it, reminders are banner-only plus chime and tab title.
-- The banner shows one live notice at a time; a burst of Sessions replaces the previous notice rather than stacking them.
-- In-page turn-finished banners fade after about five seconds; question and approval banners stay for about 30 seconds or until dismissed.
+- 没有打开 Harness 页面的浏览器无法收到提醒。页面内提醒渠道不具备推送能力；只有宿主侧 macOS 通知能在标签页关闭后继续提醒，并且仅适用于运行宿主的 Mac。
+- 浏览器自动播放策略可能会在页面被交互之前阻止提示音；页面横幅仍会显示。
+- 浏览器系统通知要求安全上下文；没有 HTTPS 时，只有页面横幅、提示音和标签页标题标记。
+- 页面横幅一次只显示一条通知；多个会话同时触发时，后一条会替换前一条，而不是堆叠显示。
+- 页面内的任务结束横幅约 5 秒后淡出；提问和审批横幅会保留约 30 秒，或直到手动关闭。
 
-## Files
+## 文件说明
 
-| Path | Purpose |
+| 路径 | 作用 |
 |---|---|
-| `index.js` | Host half: optional macOS notifications via `osascript`. |
-| `client.js` | Browser half: event listeners, notification channels, banner and permission prompt. |
-| `cordis.patch.yml` | Bundle patch that inserts the `attention-alert` row. |
-| `package.json` | Bundle metadata, exports, and DSH client manifest. |
-| `locale/` | Plugin catalogue title and description. |
-| `icon.svg` | Plugin icon. |
+| `index.js` | 宿主端：通过 `osascript` 发送可选的 macOS 通知。 |
+| `client.js` | 浏览器端：事件监听、通知渠道、提醒横幅和通知权限提示。 |
+| `cordis.patch.yml` | 组合包补丁，用于插入 `attention-alert` 行。 |
+| `package.json` | 组合包元数据、导出项和 DSH 客户端清单。 |
+| `locale/` | 插件目录中显示的标题和描述。 |
+| `icon.svg` | 插件图标。 |
 
-## License
+## 许可证
 
-MIT. See [LICENSE](LICENSE).
+MIT。详见 [LICENSE](LICENSE)。
