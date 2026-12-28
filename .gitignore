@@ -1,0 +1,10 @@
+# Local backups and editor/OS files
+*.bak*
+*.pre-*
+*.orig
+.DS_Store
+*.swp
+
+# Dependencies and generated output
+node_modules/
+coverage/

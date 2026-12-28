@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Attention alert",
+    "description": "Raises an operating-system notification (the Notification API, as YouTube does) when a turn ends, the agent asks you a question, or an approval is requested, without needing the page in front. It needs HTTPS or localhost and one permission grant. On plain HTTP from another host it falls back to an in-page banner, a chime, and a tab-title mark."
+  }
+}
